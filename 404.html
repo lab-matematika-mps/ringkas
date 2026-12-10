@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Membuka…</title>
+  <style>body{margin:0;font-family:system-ui,sans-serif;background:#f4f6fb}</style>
+  <script>
+  /* Semua alamat pendek (misal /jejakpetualangan) dilayani oleh file ini.
+     Di sini dicari dulu alamat dasar situs, lalu file app.js & router.js dimuat. */
+  (async function () {
+    var segs = location.pathname.split('/').filter(Boolean);
+    var base = '';
+    if (/\.github\.io$/i.test(location.hostname) && segs.length > 1) {
+      try {
+        var r = await fetch('/' + segs[0] + '/data/links.json', { cache: 'no-store' });
+        if (r.ok) base = '/' + segs[0];
+      } catch (e) {}
+    }
+    window.PJ_BASE = base;
+    var css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = base + '/assets/style.css';
+    document.head.appendChild(css);
+    function load(src) {
+      return new Promise(function (res, rej) {
+        var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej;
+        document.head.appendChild(s);
+      });
+    }
+    try {
+      await load(base + '/assets/app.js');
+      await load(base + '/assets/router.js');
+    } catch (e) {
+      document.getElementById('app').innerHTML = '<div style="padding:40px;text-align:center">Halaman tidak ditemukan.</div>';
+    }
+  })();
+  </script>
+</head>
+<body>
+  <div id="app"><div class="center-screen"><div><div class="spinner"></div></div></div></div>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panjangkan</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="./">
+        <div class="brand-logo" id="logo">P</div>
+        <div>
+          <h1 id="siteTitle">Panjangkan</h1>
+          <p id="siteTagline">Kumpulan link pendek</p>
+        </div>
+      </a>
+    </header>
+
+    <input type="search" class="search" id="q" placeholder="Cari link…" aria-label="Cari link">
+    <div class="list" id="list"><div class="empty">Memuat…</div></div>
+
+    <p class="foot"><a href="admin.html">Admin</a></p>
+  </div>
+
+  <script src="assets/app.js"></script>
+  <script>
+  (async function () {
+    var list = document.getElementById('list');
+    var q = document.getElementById('q');
+    var data;
+    try { data = await PJ.loadData(); }
+    catch (e) { list.innerHTML = '<div class="empty">Data belum bisa dimuat.</div>'; return; }
+
+    var site = data.site || {};
+    if (site.title) {
+      document.title = site.title;
+      document.getElementById('siteTitle').textContent = site.title;
+      document.getElementById('logo').textContent = site.title.trim().charAt(0).toUpperCase();
+    }
+    document.getElementById('siteTagline').textContent = site.tagline || '';
+
+    var items = (data.items || []).filter(function (i) { return i.public !== false; });
+    items.sort(function (a, b) { return String(b.created || '').localeCompare(String(a.created || '')); });
+
+    function render() {
+      var term = q.value.trim().toLowerCase();
+      var shown = items.filter(function (i) {
+        return !term || (i.title + ' ' + i.slug + ' ' + (i.subtitle || '')).toLowerCase().indexOf(term) >= 0;
+      });
+      if (!shown.length) {
+        list.innerHTML = '<div class="empty">' + (items.length ? 'Tidak ada yang cocok.' : 'Belum ada link.') + '</div>';
+        return;
+      }
+      list.innerHTML = shown.map(function (i, n) {
+        var url = PJ.shortUrl(site, i.slug);
+        var icon = i.type === 'page'
+          ? (i.photo ? '<img src="' + PJ.esc(PJ.asset(i.photo)) + '" alt="">' : '👤')
+          : '🔗';
+        return '<div class="item">' +
+          '<div class="item-icon">' + icon + '</div>' +
+          '<div class="item-main">' +
+            '<p class="item-title">' + PJ.esc(i.title || i.slug) +
+              (i.type === 'page' ? '<span class="badge">Halaman</span>' : '') + '</p>' +
+            '<a class="item-url" href="' + PJ.esc(url) + '">' + PJ.esc(PJ.prettyUrl(url)) + '</a>' +
+          '</div>' +
+          '<div class="item-actions">' +
+            '<button class="btn sm" data-copy="' + n + '">Salin</button>' +
+            '<button class="btn sm" data-qr="' + n + '">QR</button>' +
+            '<a class="btn sm primary" href="' + PJ.esc(url) + '">Buka</a>' +
+          '</div></div>';
+      }).join('');
+      list.querySelectorAll('[data-copy]').forEach(function (b) {
+        b.onclick = function () { PJ.copy(PJ.shortUrl(site, shown[b.dataset.copy].slug)); };
+      });
+      list.querySelectorAll('[data-qr]').forEach(function (b) {
+        b.onclick = function () { var i = shown[b.dataset.qr]; PJ.showQR(PJ.shortUrl(site, i.slug), i.title, i.slug); };
+      });
+    }
+    q.addEventListener('input', render);
+    render();
+  })();
+  </script>
+</body>
+</html>

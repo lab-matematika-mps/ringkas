@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin – Panjangkan</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="./">
+        <div class="brand-logo">P</div>
+        <div><h1>Admin</h1><p id="who">Kelola link pendek</p></div>
+      </a>
+      <div id="topActions" class="hidden" style="display:flex;gap:8px">
+        <button class="btn" id="btnSettings">Pengaturan</button>
+        <button class="btn" id="btnLogout">Keluar</button>
+      </div>
+    </header>
+
+    <!-- Login -->
+    <section id="login" class="card" style="max-width:520px;margin:0 auto">
+      <h2 style="margin-top:0">Masuk</h2>
+      <p class="muted small">Gunakan token GitHub (fine-grained) yang punya izin <b>Contents: Read and write</b> untuk repository situs ini. Cara membuatnya ada di file PANDUAN.</p>
+      <label class="field"><span>Username GitHub</span><input type="text" id="lgOwner" autocomplete="off" placeholder="contoh: budisantoso"></label>
+      <label class="field"><span>Nama repository</span><input type="text" id="lgRepo" autocomplete="off" placeholder="contoh: panjangkan"></label>
+      <label class="field"><span>Token GitHub</span><input type="password" id="lgToken" autocomplete="off" placeholder="github_pat_…"></label>
+      <label class="check"><input type="checkbox" id="lgRemember" checked> Ingat di perangkat ini (jangan dicentang di komputer umum)</label>
+      <p id="lgErr" class="small" style="color:var(--danger)"></p>
+      <button class="btn primary" id="lgBtn" style="width:100%">Masuk</button>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="dash" class="hidden">
+      <div class="stats">
+        <div class="stat"><b id="stLinks">0</b><span>Link pendek</span></div>
+        <div class="stat"><b id="stPages">0</b><span>Halaman link</span></div>
+        <div class="stat"><b id="stClicks">–</b><span>Total kunjungan</span></div>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" id="btnNewLink">+ Link pendek</button>
+        <button class="btn primary" id="btnNewPage">+ Halaman link</button>
+        <input type="search" id="q" placeholder="Cari…">
+      </div>
+      <div class="list" id="list"></div>
+      <p class="muted small" style="margin-top:16px">Perubahan tersimpan langsung ke GitHub dan aktif di situs dalam ±1–2 menit.</p>
+    </section>
+  </div>
+
+  <script src="assets/app.js"></script>
+  <script src="assets/admin.js"></script>
+</body>
+</html>
